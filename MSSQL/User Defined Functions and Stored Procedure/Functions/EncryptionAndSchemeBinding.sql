@@ -1,0 +1,10 @@
+CREATE FUNCTION fn_GetEmployeesByGender
+(
+  @Gender INT
+)
+RETURNS TABLE
+WITH SCHEMABINDING, ENCRYPTION
+AS
+RETURN (SELECT Name, Gender, CAST(DOB AS DATE) AS DOB 
+    FROM dbo.Employee 
+    WHERE Gender = @Gender)

@@ -1,0 +1,27 @@
+/* Problem  */
+-- Transaction 1
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ
+BEGIN TRANSACTION
+SELECT * FROM Employees where Gender = 'Male'
+-- Do Some work
+WAITFOR DELAY '00:00:10'
+SELECT * FROM Employees where Gender = 'Male'
+COMMIT TRANSACTION
+
+-- Transaction 2
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ
+BEGIN TRANSACTION
+INSERT into Employees VALUES(1005, 'Sambit', 'Male')
+COMMIT TRANSACTION
+
+
+/* Solution */
+-- Transaction 1
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE
+BEGIN TRANSACTION
+SELECT * FROM Employees where Gender = 'Male'
+-- Do Some work
+WAITFOR DELAY '00:00:10'
+SELECT * FROM Employees where Gender = 'Male'
+COMMIT TRANSACTION
+
