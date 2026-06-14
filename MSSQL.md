@@ -186,6 +186,63 @@ To know used disk space: `sp_spaceused Employee`
 
 ## SQL Server – Operators
 
+- Classification of operators:
+    1. Assignment operator
+    2. Arithmetic operator
+    3. Comparison operator
+    4. Logical operator
+    5. Set operator: UNION, UNION ALL, INTERSECT, EXCEPT Operators
+
+1. Assignment Operator in SQL Server
+    - assignment operator (=)
+    - `SELECT FirstColumn = ‘abcd’, SecondColumn = ID FROM Employee;`
+    - Compound Assignment Operators in SQL Server: +=, *=, /=, -=, %=
+
+2. Arithmetic Operators in SQL Server
+    - `+ (Addition Operator), – (Minus Operator), * (Multiplication Operator), / (Division Operator), % (Modulo Operator)`
+    
+    1. Arithmetic Operations on String Values in SQL Server
+    2. Arithmetic Operations on Date Values: +, - operators. *,/ operators not valid.
+        - `SELECT GETDATE() + 1`
+
+3. Comparison Operators in SQL Server: *>,<, >=, <=, != or <>*; Return *TRUE, FALSE, or UNKNOWN*
+
+4. Logical Operators in SQL Server: *AND, OR, NOT*; Return *TRUE, FALSE, or UNKNOWN*
+
+5. IN, BETWEEN, and LIKE Operators in SQL Server
+    - Special operators: BETWEEN, NOT BETWEEN, IN, NOT IN, LIKE, NOT LIKE, EXISTS, SOME, ANY, ALL
+    
+    1. Understanding the WildCard Characters: **%, _, [], [^]**
+        - %: any no of characters in the expression
+            + `SELECT * FROM Employee WHERE Name LIKE ‘P%A’`: start P, end A
+
+        - _: a single character in the expression
+            + `SELECT * FROM Employee WHERE Name LIKE ‘___’`: 3 chars
+
+        - []: indicates a set of characters in the expression
+            + `SELECT * FROM Employee WHERE Name LIKE'[J, H, K, U]%’`: starts with J, H, K, U characters
+            + `LIKE'[A-Z]%’`
+            
+        - [^]: any single character, not within the specified range
+
+6. ALL Operator in SQL Server
+    ```
+    Select [ Column_name... | expression1]
+    From [table_name]
+    Where expression2 comparision_operator {all|any|some} (subquery)
+    ```
+
+7. ANY Operator in SQL Server
+8. SOME Operator in SQL Server
+
+9. EXISTS Operator in SQL Server
+
+10. UNION and UNION ALL Operators in SQL Server
+11. EXCEPT Operator in SQL Server
+12. INTERSECT Operator in SQL Server
+
+13. Differences Between UNION, EXCEPT, and INTERSECT Operators in SQL Server
+
 ## SQL Server – JOINS: Inner/Left/Right/Full/Cross join
 
 - SQL Server Joins are classified into Two types:
@@ -325,12 +382,59 @@ To know used disk space: `sp_spaceused Employee`
         3. A Disadvantage to **Clustered Indexes**
             - If we update a record and change the value of an indexed column in a clustered index, the database might need to move the entire row into a new position to keep the rows in sorted order. This behavior essentially turns an update query into a DELETE followed by an INSERT, with an obvious decrease in performance. 
 
-## SQL Server – Built-in Functions
+## [SQL Server – Built-in Functions](./MSSQL/Built-in%20Functions/)
 
 1. Built-in String Functions in SQL Server
-2. OVER Clause in SQL Server
-3. Row_Number Function in SQL Server
-4. Rank and Dense_Rank Function in SQL Server
+    - ASCII(Character_Expression), CHAR(Integer_Expression) - (0-255)
+    - LTRIM(Character_Expression), RTRIM
+    - LOWER(Character_Expression), UPPER
+    - REVERSE(‘Any_String_Expression’)
+    - LEN(String_Expression), LEN('AB ') --> 3
+    - LEFT(Character_Expression, Integer_Expression), LEFT(‘ABCDE’, 3) --> ABC
+        + Right(...)
+    - CHARINDEX(‘Expression_To_Find’, ‘Expression_To_Search’, ‘Start_Location’)
+    - SUBSTRING(‘expression’, ‘Start’, ‘Length’)
+
+2. **OVER Clause** in SQL Server
+    - used with **PARTITION BY** to break up the data into partitions.
+
+    - Syntax:
+    ```SQL
+    <function> OVER (
+        [PARTITION BY clause]
+        [ORDER BY clause]
+        [ROWS or RANGE clause]
+    )
+
+    Built-in functions: COUNT(), SUM(), MAX(), ROW_NUMBER(), RANK(), DENSE_RANK(), AVG(), MIN(), etc.
+    EX: COUNT (Department) OVER (PARTITION BY Department) 
+
+    ```
+
+3. **Row_Number Function** in SQL Server: SQL Server 2005
+
+    Syntax:
+    ```sql
+    ROW_NUMBER()
+        OVER (
+            [PARTITION BY value_expression, ...[n]]
+            order_by_clause
+        )
+    ```
+
+4. **Rank and Dense_Rank Function** in SQL Server: from SQL Server 2005, Dense_Rank() not skip any ranks VS Rank()
+    - used to return sequential numbers starting from 1 based on the ordering of rows imposed by the ORDER BY clause.
+    
+    - Syntax:
+    ```sql
+    RANK()
+        OVER (
+            PARTITION_BY_Clause
+            ORDER_BY_Clause
+        )
+    ```
+
+    - Real use case: **find the nth highest salary**
 
 ## User Defined Functions and Stored Procedure
 
