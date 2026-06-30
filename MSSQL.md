@@ -382,7 +382,7 @@ To know used disk space: `sp_spaceused Employee`
         3. A Disadvantage to **Clustered Indexes**
             - If we update a record and change the value of an indexed column in a clustered index, the database might need to move the entire row into a new position to keep the rows in sorted order. This behavior essentially turns an update query into a DELETE followed by an INSERT, with an obvious decrease in performance. 
 
-## [SQL Server – Built-in Functions](./MSSQL/Built-in%20Functions/)
+## SQL Server – Built-in Functions: `./MSSQL/Built-in%20Functions/`
 
 1. Built-in String Functions in SQL Server
     - ASCII(Character_Expression), CHAR(Integer_Expression) - (0-255)
@@ -616,8 +616,6 @@ To know used disk space: `sp_spaceused Employee`
 
         - Note: We can find the information of all predefined errors under the table “Sys Messages”
 
-
-
 6. **RaiseError** and **@@ERROR** Function in SQL Server
     - `RAISERROR(‘Error Message’, ErrorSeverity, ErrorState)`
 
@@ -631,7 +629,7 @@ To know used disk space: `sp_spaceused Employee`
 
 ## Concurrent Transactions and DeadLock in SQL Server
 
-- Lock types: range lock, shared and exclusive lock, row versioning
+- Lock types: range lock, shared lock, exclusive lock, row versioning
 
 1. Concurrency Problems in SQL Server
 
@@ -654,15 +652,15 @@ To know used disk space: `sp_spaceused Employee`
 
     2. **How Do We Overcome the Concurrency Problems in SQL Server?**
 
-        - To overcome the above Concurrency Problems, the SQL Server provides different types of Transaction Isolation Levels to balance concurrency problems and performance, depending on the application’s needs.
+        - To overcome the above Concurrency Problems, the SQL Server provides different types of **Transaction Isolation Levels** to balance concurrency problems and performance, depending on the application’s needs.
 
         1. Read Uncommitted
             - Allows dirty reads, but no locking is issued, so performance is not degraded. This level does not prevent any of the concurrency problems mentioned.
 
-        2. Read Committed
-            - The default isolation level. It uses shared locks to prevent dirty reads but does not protect against Lost Update, Non-Repeatable reads, or Phantom Reads.
+        2. Read Committed: shared lock
+            - The default isolation level. It uses *shared locks* to prevent *dirty reads* but does not protect against *Lost Update*, *Non-Repeatable reads*, or *Phantom Reads*.
 
-        3. Repeatable Read
+        3. Repeatable Read: exclusive lock 
             - Prevents Dirty Reads, Non-Repeatable Reads, and Lost Updates by placing locks on all data that is read during a transaction, ensuring that rows cannot be modified or deleted by other transactions until the current transaction completes.
             - This level does not prevent the Phantom Read concurrency problem.
 
@@ -683,6 +681,7 @@ To know used disk space: `sp_spaceused Employee`
 3. Lost Update Concurrency Problem in SQL Server
 4. Non-Repeatable Read Concurrency Problem
 5. Phantom Read Problem in SQL Server
+
 6. Snapshot Transaction Isolation Level in SQL Server
 7. Read Committed Snapshot Isolation Level
 8. Difference between Snapshot Isolation and Read Committed Snapshot
@@ -954,3 +953,5 @@ To know used disk space: `sp_spaceused Employee`
     - Step 1: Collect Workload -> use **SQL Server Profiler**
     - Step 2: Are the current indexes appropriate as per the workload? --> Tuning Adviser
     - Step 3: Update Index
+
+## SQL Server - Connections: 32.767 (2**15)
