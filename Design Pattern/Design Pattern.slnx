@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Repository Design Pattern/">
+    <Project Path="Repository Design Pattern/RepositoryUsingEFCoreInMVC/RepositoryUsingEFCoreInMVC.csproj" />
+  </Folder>
+  <Project Path="23GangOfFour/23GangOfFour.csproj" />
+</Solution>
