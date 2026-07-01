@@ -1,4 +1,4 @@
-@model RepositoryUsingEFCoreInMVC.Persistence.Models.Employee
+@model RepositoryUsingEFCoreInMVC.Models.Employee
 @{
     ViewBag.Title = "DeleteEmployee";
 }
@@ -6,7 +6,7 @@
 <div>
     @using (Html.BeginForm("Delete", "Employee", FormMethod.Post))
     {
-        @Html.HiddenFor(e => e.EmployeeId)
+        @Html.HiddenFor(e => e.Id)
         <h4>Delete Employee</h4>
         <hr />
         <dl class="dl-horizontal">

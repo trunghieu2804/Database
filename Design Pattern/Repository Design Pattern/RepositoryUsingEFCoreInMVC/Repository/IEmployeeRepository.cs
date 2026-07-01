@@ -1,13 +1,11 @@
+using RepositoryUsingEFCoreInMVC.GenericRepository;
 using RepositoryUsingEFCoreInMVC.Models;
 
 namespace RepositoryUsingEFCoreInMVC.Repository;
 
-public interface IEmployeeRepository
+public interface IEmployeeRepository : IGenericRepository<Employee, int>
 {
-    IEnumerable<Employee> GetAll();
-    Employee GetById(int EmployeeID);
-    void Insert(Employee employee);
-    void Update(Employee employee);
-    void Delete(int EmployeeID);
-    void Save();
+    //Here, you need to define the operations which are specific to Employee Entity
+    Task<IEnumerable<Employee>> GetEmployeesByGenderAsync(string Gender);
+    Task<IEnumerable<Employee>> GetEmployeesByDepartmentAsync(string Dept);
 }

@@ -1,4 +1,4 @@
-@model RepositoryUsingEFCoreInMVC.Persistence.Models.Employee
+@model RepositoryUsingEFCoreInMVC.Models.Employee
 @{
     ViewBag.Title = "EditEmployee";
 }
@@ -10,7 +10,7 @@
         <h4>Edit Employee</h4>
         <hr />
         @Html.ValidationSummary(true)
-        @Html.HiddenFor(model => model.EmployeeId)
+        @Html.HiddenFor(model => model.Id)
 
         <div class="form-group">
             @Html.LabelFor(model => model.Name, new { @class = "control-label col-md-2" })

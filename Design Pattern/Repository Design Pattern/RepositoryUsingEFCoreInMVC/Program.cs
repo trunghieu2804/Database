@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RepositoryUsingEFCoreInMVC.GenericRepository;
 using RepositoryUsingEFCoreInMVC.Persistence;
 using RepositoryUsingEFCoreInMVC.Repository;
 
@@ -7,11 +8,17 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddDbContext<EmployeeDBContext>(options =>
+builder.Services.AddDbContext<EmployeeDbContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("EmployeeDBConnection"));
 });
 
+builder.Services.AddScoped<DbContext>(provider =>
+{
+    return provider.GetRequiredService<EmployeeDbContext>();
+});
+
+builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
 builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
 
 var app = builder.Build();

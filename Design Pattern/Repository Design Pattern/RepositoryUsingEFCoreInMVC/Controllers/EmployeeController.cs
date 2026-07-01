@@ -1,34 +1,34 @@
 using Microsoft.AspNetCore.Mvc;
+using RepositoryUsingEFCoreInMVC.GenericRepository;
 using RepositoryUsingEFCoreInMVC.Models;
-using RepositoryUsingEFCoreInMVC.Persistence;
 using RepositoryUsingEFCoreInMVC.Repository;
 
 namespace RepositoryUsingEFCoreInMVC.Controllers;
 
 public class EmployeeController : Controller
 {
-    //Create a variable to hold the instance of EmployeeRepository
-    private IEmployeeRepository _employeeRepository;
+    private readonly IEmployeeRepository _employeeRepository;
+    private readonly IGenericRepository<Employee, int> _genericEmployeeRepository;
 
-    //Initializing the _employeeRepository through parameterless constructor
-    public EmployeeController(IEmployeeRepository employeeRepository)
+    public EmployeeController(
+        IEmployeeRepository employeeRepository ,
+        IGenericRepository<Employee, int> genericRepository
+        )
     {
         _employeeRepository = employeeRepository;
+        _genericEmployeeRepository = genericRepository;
     }
 
-    //If you want to Initialize _employeeRepository using Dependency Injection Container,
-    //Then include the following Parameterized Constructor
-    //public EmployeeController(IEmployeeRepository employeeRepository)
-    //{
-    //    _employeeRepository = employeeRepository;
-    //}
-
-    //The following Action Method is used to return all the Employees
     [HttpGet]
-    public ActionResult Index()
+    public async Task<ActionResult> Index()
     {
         //Call the GetAll Method of the EmployeeRepository instance
-        var model = _employeeRepository.GetAll();
+        var model = await _employeeRepository.GetAllAsync();
+
+        //you cannot access the GetEmployeesByDepartment and GetEmployeesByGender methods using generic repository
+        //var model = repository.GetEmployeesByDepartment("IT");
+        // var model = await _employeeRepository.GetEmployeesByGenderAsync("Male");
+
         return View(model);
     }
 
@@ -41,15 +41,17 @@ public class EmployeeController : Controller
 
     //The following Action Method will be called when you click on the Submit button on the Add Employee view
     [HttpPost]
-    public ActionResult AddEmployee(Employee model)
+    public async Task<ActionResult> AddEmployee(Employee model)
     {
         //First Check whether the Model State is Valid or not
         if (ModelState.IsValid)
         {
-            //If Model State is Valid, then call the Insert method EmployeeRepository to make the Entity State Added
-            _employeeRepository.Insert(model);
-            //To make the changes permanent in the database, call the Save method of EmployeeRepository
-            _employeeRepository.Save();
+            //If Model State is Valid, then call the Insert method GenericRepository to make the Entity State Added
+            await _genericEmployeeRepository.AddAsync(model);
+
+            //To make the changes permanent in the database, call the Save method of GenericRepository
+            await _genericEmployeeRepository.SaveAsync();
+
             //Once the data is saved into the database, redirect to the Index View
             return RedirectToAction("Index", "Employee");
         }
@@ -60,25 +62,33 @@ public class EmployeeController : Controller
 
     //The following Action Method will open the Edit Employee view based on the EmployeeId
     [HttpGet]
-    public ActionResult EditEmployee(int EmployeeId)
+    public async Task<ActionResult> EditEmployee(int EmployeeId)
     {
-        //First, Fetch the Employee information by calling the GetById method of EmployeeRepository
-        Employee model = _employeeRepository.GetById(EmployeeId);
+        //First, Fetch the Employee information by calling the GetById method of GenericRepository
+        Employee? model = await _genericEmployeeRepository.GetByIdAsync(EmployeeId);
+
+        if (model is null)
+        {
+            return NotFound("Employee not found");
+        }
+
         //Then Pass the Employee data to the Edit view
         return View(model);
     }
 
     //The following Action Method will be called when you click on the Submit button on the Edit Employee view
     [HttpPost]
-    public ActionResult EditEmployee(Employee model)
+    public async Task<ActionResult> EditEmployee(Employee model)
     {
         //First Check whether the Model State is Valid or not
         if (ModelState.IsValid)
         {
-            //If Valid, then call the Update Method of EmployeeRepository  to make the Entity State Modified
-            _employeeRepository.Update(model);
-            //To make the changes permanent in the database, call the Save method of EmployeeRepository
-            _employeeRepository.Save();
+            //If Valid, then call the Update Method of GenericRepository to make the Entity State Modified
+            _genericEmployeeRepository.Update(model);
+
+            //To make the changes permanent in the database, call the Save method of GenericRepository
+            await _genericEmployeeRepository.SaveAsync();
+
             //Once the updated data is saved into the database, redirect to the Index View
             return RedirectToAction("Index", "Employee");
         }
@@ -91,22 +101,38 @@ public class EmployeeController : Controller
 
     //The following Action Method will open the Delete Employee view based on the EmployeeId
     [HttpGet]
-    public ActionResult DeleteEmployee(int EmployeeId)
+    public async Task<ActionResult> DeleteEmployee(int EmployeeId)
     {
-        //First, Fetch the Employee information by calling the GetById method of EmployeeRepository
-        Employee model = _employeeRepository.GetById(EmployeeId);
+        //First, Fetch the Employee information by calling the GetById method of GenericRepository
+        Employee? model = await _genericEmployeeRepository.GetByIdAsync(EmployeeId);
+
+        // Pattern matching prevents NullReferenceExceptions
+        if (model is null)
+        {
+            return NotFound("Employee not found");
+        }
+
         //Then Pass the Employee data to the Delete view
         return View(model);
     }
 
     //The following Action Method will be called when you click on the Submit button on the Delete Employee view
     [HttpPost]
-    public ActionResult Delete(int EmployeeID)
+    public async Task<ActionResult> Delete(int employeeID)
     {
-        //Call the Delete Method of the EmployeeRepository to Make the Entity State Deleted 
-        _employeeRepository.Delete(EmployeeID);
+        Employee? employee = await _genericEmployeeRepository.GetByIdAsync(employeeID);
+
+        if (employee is null)
+        {
+            return NotFound("Employee not found");
+        } 
+
+        //Call the Delete Method of the GenericRepository to Make the Entity State Deleted 
+        _genericEmployeeRepository.Delete(employee);
+        
         //Then Call the Save Method to delete the entity from the database permanently
-        _employeeRepository.Save();
+        await _genericEmployeeRepository.SaveAsync();
+
         //And finally, redirect the user to the Index View
         return RedirectToAction("Index", "Employee");
     }

@@ -1,10 +1,10 @@
-@model IEnumerable<RepositoryUsingEFCoreInMVC.Persistence.Models.Employee>
+@model IEnumerable<RepositoryUsingEFCoreInMVC.Models.Employee>
 @{
     ViewBag.Title = "Index";
 }
 <h2>Index</h2>
 <p>
-    @Html.ActionLink("Add Employee", "AddEmployee")
+    @Html.ActionLink(linkText: "Add Employee", actionName: "AddEmployee")
 </p>
 <table class="table">
     <tr>
@@ -23,7 +23,7 @@
         <th></th>
     </tr>
 
-    @foreach (var item in Model)
+    @foreach (Employee item in Model)
     {
         <tr>
             <td>
@@ -39,8 +39,8 @@
                 @Html.DisplayFor(modelItem => item.Dept)
             </td>
             <td>
-                @Html.ActionLink("Edit", "EditEmployee", new { EmployeeId = item.EmployeeId }) |
-                @Html.ActionLink("Delete", "DeleteEmployee", new { EmployeeId = item.EmployeeId })
+                @Html.ActionLink(linkText: "Edit", actionName: "EditEmployee", new { EmployeeId = item.Id }) |
+                @Html.ActionLink(linkText: "Delete", actionName: "DeleteEmployee", new { EmployeeId = item.Id })
             </td>
         </tr>
     }

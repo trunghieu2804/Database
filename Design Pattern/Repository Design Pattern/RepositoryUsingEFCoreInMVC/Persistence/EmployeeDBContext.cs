@@ -3,13 +3,13 @@ using RepositoryUsingEFCoreInMVC.Models;
 
 namespace RepositoryUsingEFCoreInMVC.Persistence;
 
-public partial class EmployeeDBContext : DbContext
+public partial class EmployeeDbContext : DbContext
 {
-    public EmployeeDBContext()
+    public EmployeeDbContext()
     {
     }
 
-    public EmployeeDBContext(DbContextOptions<EmployeeDBContext> options)
+    public EmployeeDbContext(DbContextOptions<EmployeeDbContext> options)
         : base(options)
     {
     }
@@ -22,11 +22,11 @@ public partial class EmployeeDBContext : DbContext
 
         modelBuilder.Entity<Employee>(entity =>
         {
-            entity.HasKey(e => e.EmployeeId);
+            entity.HasKey(e => e.Id);
 
             entity.ToTable("Employee");
 
-            entity.Property(e => e.EmployeeId).HasColumnName("EmployeeID");
+            entity.Property(e => e.Id).HasColumnName("EmployeeID");
             entity.Property(e => e.Dept)
                 .HasMaxLength(50)
                 .IsUnicode(false);

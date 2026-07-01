@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
+﻿namespace RepositoryUsingEFCoreInMVC.Models;
 
-namespace RepositoryUsingEFCoreInMVC.Models;
-
-public partial class Employee
+public class Employee: BaseEntity<int>
 {
-    public int EmployeeId { get; set; }
-
     public string? Name { get; set; }
 
     public string? Gender { get; set; }

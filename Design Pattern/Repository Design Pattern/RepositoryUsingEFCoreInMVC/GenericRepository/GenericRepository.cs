@@ -1,82 +1,50 @@
-// namespace RepositoryUsingEFCoreInMVC.GenericRepository;
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using RepositoryUsingEFCoreInMVC.Models;
 
-// //The following GenericRepository class Implement the IGenericRepository Interface
-// //And Here T is going to be a class
-// //While Creating an Instance of the GenericRepository type, we need to specify the Class Name
-// //That is we need to specify the actual class name of the type T
-// public class GenericRepository<T> : IGenericRepository<T> where T : class
-// {
-//     //The following variable is going to hold the EmployeeDBContext instance
-//     private EmployeeDBContext _context = null;
+namespace RepositoryUsingEFCoreInMVC.GenericRepository;
 
-//     //The following Variable is going to hold the DbSet Entity
-//     private DbSet<T> table = null;
+public class GenericRepository<TEntity, TId> : IGenericRepository<TEntity, TId>
+    where TEntity : BaseEntity<TId>
+    where TId : notnull
+{
+    protected readonly DbContext _context;
+    protected readonly DbSet<TEntity> _dbSet;
 
-//     //Using the Parameterless Constructor, 
-//     //we are initializing the context object and table variable
-//     public GenericRepository()
-//     {
-//         this._context = new EmployeeDBContext();
+    public GenericRepository(DbContext context)
+    {
+        _context = context ?? throw new ArgumentNullException(nameof(context));
+        _dbSet = _context.Set<TEntity>();
+    }
 
-//         //Whatever class name we specify while creating the instance of GenericRepository
-//         //That class name will be stored in the table variable
-//         table = _context.Set<T>();
-//     }
+    // Safely handles the nullable entity return type for any generic TId
+    public async Task<TEntity?> GetByIdAsync(TId id) => await _dbSet.FindAsync(id);
 
-//     //Using the Parameterized Constructor, 
-//     //we are initializing the context object and table variable
-//     public GenericRepository(EmployeeDBContext _context)
-//     {
-//         this._context = _context;
-//         table = _context.Set<T>();
-//     }
+    public async Task<TEntity?> FindAsync(Expression<Func<TEntity, bool>> predicate)
+    {
+        return await _dbSet.FirstOrDefaultAsync(predicate);
+    }
 
-//     //This method will return all the Records from the table
-//     public IEnumerable<T> GetAll()
-//     {
-//         return table.ToList();
-//     }
+    public async Task<IEnumerable<TEntity>> GetAllAsync()
+    {
+        return await _dbSet.ToListAsync();
+    }
 
-//     //This method will return the specified record from the table
-//     //based on the ID which it received as an argument
-//     public T GetById(object id)
-//     {
-//         return table.Find(id);
-//     }
+    public async Task AddAsync(TEntity entity) => await _dbSet.AddAsync(entity);
 
-//     //This method will Insert one object into the table
-//     //It will receive the object as an argument which needs to be inserted into the database
-//     public void Insert(T obj)
-//     {
-//         //It will mark the Entity state as Added State
-//         table.Add(obj);
-//     }
+    public void Update(TEntity entity)
+    {
+        _dbSet.Attach(entity);
+        _context.Entry(entity).State = EntityState.Modified;
+    }
 
-//     //This method is going to update the record in the table
-//     //It will receive the object as an argument
-//     public void Update(T obj)
-//     {
-//         //First attach the object to the table
-//         table.Attach(obj);
-//         //Then set the state of the Entity as Modified
-//         _context.Entry(obj).State = EntityState.Modified;
-//     }
+    public void Delete(TEntity entity)
+    {
+        _dbSet.Remove(entity);
+    }
 
-//     //This method is going to remove the record from the table
-//     //It will receive the primary key value as an argument whose information needs to be removed from the table
-//     public void Delete(object id)
-//     {
-//         //First, fetch the record from the table
-//         T existing = table.Find(id);
-//         //This will mark the Entity State as Deleted
-//         table.Remove(existing);
-//     }
-
-//     //This method will make the changes permanent in the database
-//     //That means once we call Insert, Update, and Delete Methods, 
-//     //Then we need to call the Save method to make the changes permanent in the database
-//     public void Save()
-//     {
-//         _context.SaveChanges();
-//     }
-// }
+    public async Task SaveAsync()
+    {
+        await _context.SaveChangesAsync();
+    }
+}
